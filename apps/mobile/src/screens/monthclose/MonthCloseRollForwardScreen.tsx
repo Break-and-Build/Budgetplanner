@@ -11,7 +11,8 @@
  */
 
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { ChevronRight } from 'lucide-react-native';
 import {
   calcSavingsEntryAmount,
   calcSavingsTotal,
@@ -25,12 +26,20 @@ import { ModalStackShell } from '../../components/ModalStackShell';
 import { AmountDisplay } from '../../components/AmountDisplay';
 import { CategoryDot } from '../../components/CategoryDot';
 
+export type RollForwardEditSection = 'income' | 'priorities' | 'savings' | 'buckets';
+
 interface Props {
   plan: BudgetPlan;
   symbol: string;
   nextMonthLabel: string;
   onBack: () => void;
   onFinish: () => void;
+  /**
+   * Tapping a section card jumps to the matching AdjustPlan editor. The
+   * ritual stays on the stack — the user saves in AdjustPlan, pops back,
+   * and sees the fresh totals in this screen before tapping Start.
+   */
+  onEditSection: (section: RollForwardEditSection) => void;
 }
 
 export function MonthCloseRollForwardScreen({
@@ -39,6 +48,7 @@ export function MonthCloseRollForwardScreen({
   nextMonthLabel,
   onBack,
   onFinish,
+  onEditSection,
 }: Props) {
   const t = useTokens();
 
@@ -50,7 +60,7 @@ export function MonthCloseRollForwardScreen({
     <ModalStackShell
       step={2}
       totalSteps={2}
-      primaryAction={{ label: `Confirm & start ${nextMonthLabel}`, onPress: onFinish }}
+      primaryAction={{ label: `Start ${nextMonthLabel}`, onPress: onFinish }}
       secondaryAction={{ label: 'Back', onPress: onBack }}
     >
       {/* Hero */}
@@ -91,13 +101,42 @@ export function MonthCloseRollForwardScreen({
             { color: t.color.text.secondary, marginTop: t.space[1] },
           ]}
         >
-          Last month's income, priorities, savings and categories carry over.
-          Confirm they still match your plan, or exit to tweak via Adjust plan.
+          Last month's plan carries over. Tap any section to edit.
         </Text>
       </View>
 
+      {/* Income card — added so the review covers everything the body says
+          carries over (the earlier read-only screen left income out). */}
+      <Card
+        title="Income"
+        totalLabel="Total"
+        totalValue={totalIncome}
+        symbol={symbol}
+        onPress={() => onEditSection('income')}
+      >
+        {plan.income.length === 0 ? (
+          <Empty>No income sources.</Empty>
+        ) : (
+          plan.income.map((i, idx) => (
+            <Row
+              key={i.id}
+              label={i.name}
+              value={i.amount}
+              symbol={symbol}
+              divider={idx < plan.income.length - 1}
+            />
+          ))
+        )}
+      </Card>
+
       {/* Priorities card */}
-      <Card title="Priorities" totalLabel="Total" totalValue={totalPriorities} symbol={symbol}>
+      <Card
+        title="Priorities"
+        totalLabel="Total"
+        totalValue={totalPriorities}
+        symbol={symbol}
+        onPress={() => onEditSection('priorities')}
+      >
         {plan.priorities.length === 0 ? (
           <Empty>No priorities.</Empty>
         ) : (
@@ -114,7 +153,13 @@ export function MonthCloseRollForwardScreen({
       </Card>
 
       {/* Savings card */}
-      <Card title="Savings" totalLabel="Total" totalValue={totalSavings} symbol={symbol}>
+      <Card
+        title="Savings"
+        totalLabel="Total"
+        totalValue={totalSavings}
+        symbol={symbol}
+        onPress={() => onEditSection('savings')}
+      >
         {!plan.savings.enabled || plan.savings.entries.length === 0 ? (
           <Empty>No savings entries.</Empty>
         ) : (
@@ -137,7 +182,7 @@ export function MonthCloseRollForwardScreen({
       </Card>
 
       {/* Buckets card */}
-      <Card title="Categories">
+      <Card title="Categories" onPress={() => onEditSection('buckets')}>
         {plan.categories.map((c, idx) => (
           <View
             key={c.id}
@@ -190,8 +235,7 @@ export function MonthCloseRollForwardScreen({
           },
         ]}
       >
-        Need to change something? Close this screen, open Adjust plan on Home,
-        then come back to close out.
+        Changes you make here save to this month before it rolls forward.
       </Text>
     </ModalStackShell>
   );
@@ -204,35 +248,57 @@ function Card({
   totalLabel,
   totalValue,
   symbol,
+  onPress,
   children,
 }: {
   title: string;
   totalLabel?: string;
   totalValue?: number;
   symbol?: string;
+  /** Tap target — opens the matching section editor. */
+  onPress?: () => void;
   children: React.ReactNode;
 }) {
   const t = useTokens();
+  const Container = onPress ? Pressable : View;
   return (
-    <View
-      style={{
-        marginHorizontal: t.space[4],
-        marginBottom: t.space[4],
-        backgroundColor: t.color.bg.elevated,
-        borderRadius: t.radii.lg,
-        borderWidth: StyleSheet.hairlineWidth,
-        borderColor: t.color.border.card,
-        overflow: 'hidden',
-      }}
+    <Container
+      {...(onPress
+        ? {
+            onPress,
+            accessibilityRole: 'button' as const,
+            accessibilityLabel: `Edit ${title.toLowerCase()}`,
+            style: ({ pressed }: { pressed: boolean }) => ({
+              marginHorizontal: t.space[4],
+              marginBottom: t.space[4],
+              backgroundColor: pressed ? t.color.bg.sunken : t.color.bg.elevated,
+              borderRadius: t.radii.lg,
+              borderWidth: StyleSheet.hairlineWidth,
+              borderColor: t.color.border.card,
+              overflow: 'hidden' as const,
+            }),
+          }
+        : {
+            style: {
+              marginHorizontal: t.space[4],
+              marginBottom: t.space[4],
+              backgroundColor: t.color.bg.elevated,
+              borderRadius: t.radii.lg,
+              borderWidth: StyleSheet.hairlineWidth,
+              borderColor: t.color.border.card,
+              overflow: 'hidden' as const,
+            },
+          })}
     >
       <View
         style={{
           flexDirection: 'row',
-          alignItems: 'baseline',
+          alignItems: 'center',
           justifyContent: 'space-between',
           paddingHorizontal: t.space[4],
           paddingTop: t.space[3],
           paddingBottom: t.space[2],
+          gap: t.space[2],
         }}
       >
         <Text
@@ -245,18 +311,27 @@ function Card({
         >
           {title}
         </Text>
-        {totalLabel && totalValue !== undefined && symbol ? (
-          <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: t.space[2] }}>
-            <Text
-              allowFontScaling
-              maxFontSizeMultiplier={t.a11y.maxFontScale}
-              style={[t.type.caption1, { color: t.color.text.tertiary }]}
-            >
-              {totalLabel}
-            </Text>
-            <AmountDisplay value={totalValue} symbol={symbol} size="md" />
-          </View>
-        ) : null}
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: t.space[2] }}>
+          {totalLabel && totalValue !== undefined && symbol ? (
+            <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: t.space[2] }}>
+              <Text
+                allowFontScaling
+                maxFontSizeMultiplier={t.a11y.maxFontScale}
+                style={[t.type.caption1, { color: t.color.text.tertiary }]}
+              >
+                {totalLabel}
+              </Text>
+              <AmountDisplay value={totalValue} symbol={symbol} size="md" />
+            </View>
+          ) : null}
+          {onPress ? (
+            <ChevronRight
+              size={16}
+              color={t.color.text.tertiary}
+              strokeWidth={2}
+            />
+          ) : null}
+        </View>
       </View>
       <View
         style={{
@@ -265,7 +340,7 @@ function Card({
         }}
       />
       {children}
-    </View>
+    </Container>
   );
 }
 

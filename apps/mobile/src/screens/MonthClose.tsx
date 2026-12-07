@@ -62,6 +62,7 @@ export function MonthClose() {
       nextMonthLabel={monthLabelFromKey(nextMonthKey(currentMonth.monthKey))}
       onBack={() => setStep(1)}
       onFinish={onFinish}
+      onEditSection={(section) => nav.navigate('AdjustPlan', { focus: section })}
     />
   );
 }
