@@ -10,9 +10,10 @@
 
 import React, { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { Plus, Scale, Trash2 } from 'lucide-react-native';
+import { Plus, Scale, Smile, Trash2 } from 'lucide-react-native';
 import type { CategoryDef } from '@budgetplanner/core';
 import {
+  CATEGORY_EMOJIS,
   CATEGORY_PALETTE,
   MAX_CATEGORIES,
   MIN_CATEGORIES,
@@ -39,6 +40,7 @@ export function CategoryEditor({ categories, onChange, symbol, safeToSpend = 0 }
   const t = useTokens();
   const isDark = useIsDark();
   const [colorPickerFor, setColorPickerFor] = useState<string | null>(null);
+  const [emojiPickerFor, setEmojiPickerFor] = useState<string | null>(null);
 
   const total = totalPercent(categories);
   const balanced = total === 100;
@@ -54,6 +56,13 @@ export function CategoryEditor({ categories, onChange, symbol, safeToSpend = 0 }
   const setColor = (id: string, color: string) => {
     onChange(categories.map((c) => (c.id === id ? { ...c, color } : c)));
     setColorPickerFor(null);
+  };
+
+  const setEmoji = (id: string, emoji: string | undefined) => {
+    // `emoji: undefined` is dropped on JSON persistence — same effect as
+    // omitting the field, without the destructuring gymnastics.
+    onChange(categories.map((c) => (c.id === id ? { ...c, emoji } : c)));
+    setEmojiPickerFor(null);
   };
 
   const add = () => {
@@ -96,21 +105,63 @@ export function CategoryEditor({ categories, onChange, symbol, safeToSpend = 0 }
                 borderTopColor: t.color.border.hairline,
               }}
             >
-              {/* Colour swatch → toggles palette strip */}
+              {/* Colour swatch → toggles palette strip. When an emoji is set
+                  it renders inside a ring so the user sees exactly what
+                  surfaces with room will show. */}
               <Pressable
-                onPress={() => setColorPickerFor(colorPickerFor === c.id ? null : c.id)}
+                onPress={() => {
+                  setEmojiPickerFor(null);
+                  setColorPickerFor(colorPickerFor === c.id ? null : c.id);
+                }}
                 accessibilityRole="button"
                 accessibilityLabel={`Change colour for ${c.name || 'category'}`}
                 hitSlop={8}
                 style={{
+                  width: 28,
+                  height: 28,
+                  borderRadius: 14,
+                  backgroundColor: c.emoji ? 'transparent' : c.color,
+                  borderWidth: c.emoji ? 2 : 2,
+                  borderColor:
+                    colorPickerFor === c.id ? t.color.text.primary : c.emoji ? c.color : 'transparent',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              >
+                {c.emoji ? (
+                  <Text allowFontScaling={false} style={{ fontSize: 16, lineHeight: 24 }}>
+                    {c.emoji}
+                  </Text>
+                ) : null}
+              </Pressable>
+              {/* Emoji trigger — small icon-only pill beside the swatch. */}
+              <Pressable
+                onPress={() => {
+                  setColorPickerFor(null);
+                  setEmojiPickerFor(emojiPickerFor === c.id ? null : c.id);
+                }}
+                accessibilityRole="button"
+                accessibilityLabel={
+                  c.emoji ? `Change emoji for ${c.name || 'category'}` : `Add emoji to ${c.name || 'category'}`
+                }
+                hitSlop={8}
+                style={({ pressed }) => ({
                   width: 24,
                   height: 24,
                   borderRadius: 12,
-                  backgroundColor: c.color,
-                  borderWidth: 2,
-                  borderColor: colorPickerFor === c.id ? t.color.text.primary : 'transparent',
-                }}
-              />
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  opacity: pressed ? 0.5 : 1,
+                  backgroundColor:
+                    emojiPickerFor === c.id ? t.color.brand.tint : 'transparent',
+                })}
+              >
+                <Smile
+                  size={16}
+                  color={c.emoji ? t.color.text.tertiary : t.color.text.secondary}
+                  strokeWidth={1.75}
+                />
+              </Pressable>
               <View style={{ flex: 1 }}>
                 <Input
                   value={c.name}
@@ -171,6 +222,67 @@ export function CategoryEditor({ categories, onChange, symbol, safeToSpend = 0 }
                     }}
                   />
                 ))}
+              </View>
+            ) : null}
+
+            {/* Emoji strip — curated grid plus a "None" chip to clear. */}
+            {emojiPickerFor === c.id ? (
+              <View
+                style={{
+                  paddingHorizontal: t.space[4],
+                  paddingBottom: t.space[3],
+                }}
+              >
+                <View
+                  style={{
+                    flexDirection: 'row',
+                    flexWrap: 'wrap',
+                    gap: t.space[2],
+                  }}
+                >
+                  <Pressable
+                    onPress={() => setEmoji(c.id, undefined)}
+                    accessibilityRole="button"
+                    accessibilityLabel="Remove emoji"
+                    style={({ pressed }) => ({
+                      width: 34,
+                      height: 34,
+                      borderRadius: 10,
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      borderWidth: StyleSheet.hairlineWidth,
+                      borderColor: t.color.border.divider,
+                      backgroundColor: !c.emoji ? t.color.brand.tint : 'transparent',
+                      opacity: pressed ? 0.5 : 1,
+                    })}
+                  >
+                    <Text style={[t.type.caption2, { color: t.color.text.secondary }]}>
+                      None
+                    </Text>
+                  </Pressable>
+                  {CATEGORY_EMOJIS.map((em) => (
+                    <Pressable
+                      key={em}
+                      onPress={() => setEmoji(c.id, em)}
+                      accessibilityRole="button"
+                      accessibilityLabel={`Use emoji ${em}`}
+                      style={({ pressed }) => ({
+                        width: 34,
+                        height: 34,
+                        borderRadius: 10,
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        backgroundColor:
+                          c.emoji === em ? t.color.brand.tint : 'transparent',
+                        opacity: pressed ? 0.5 : 1,
+                      })}
+                    >
+                      <Text allowFontScaling={false} style={{ fontSize: 22, lineHeight: 28 }}>
+                        {em}
+                      </Text>
+                    </Pressable>
+                  ))}
+                </View>
               </View>
             ) : null}
           </View>

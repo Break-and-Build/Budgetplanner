@@ -78,6 +78,12 @@ export interface CategoryDef {
   name: string;
   color: string;
   percent: number;
+  /**
+   * Optional single-emoji personalization (v1.2+). When present, surfaces
+   * with room (category chips, detail headers) render it beside the color;
+   * compact dots fall back to color-only so small inline uses stay legible.
+   */
+  emoji?: string;
 }
 
 /** A time of day (24h) for a daily reminder. */

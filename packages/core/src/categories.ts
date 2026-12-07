@@ -27,6 +27,27 @@ export const CATEGORY_PALETTE: readonly string[] = [
   '#6E7F8D', // steel
 ];
 
+/**
+ * Curated emoji set the category editor offers (v1.2+). Covers the common
+ * household budget categories a Nigerian user might set up: food, transport,
+ * bills, savings, fun, family. One row per theme to keep the picker scannable.
+ */
+export const CATEGORY_EMOJIS: readonly string[] = [
+  // Food & drink
+  '🍜', '🍔', '🍕', '🥘', '🍳', '☕', '🧋', '🍰',
+  // Transport
+  '🚕', '🚌', '⛽', '🚲', '✈️', '🚇', '🛵', '🅿️',
+  // Home & bills
+  '🏠', '💡', '📄', '📱', '🌐', '💧', '🧺', '🔧',
+  // Shopping & self
+  '🛒', '🛍️', '👕', '💄', '💇', '🎁', '📚', '🧸',
+  // Health & family
+  '💊', '🩺', '🏥', '🏃', '👶', '🐾', '🪴', '🎓',
+  // Fun & savings
+  '🎬', '🎵', '🎮', '✈️', '🏖️', '💰', '🏦', '💎',
+];
+
+
 /** Defaults for a fresh install — clear, common names anyone recognises. */
 export function defaultCategories(): CategoryDef[] {
   return [

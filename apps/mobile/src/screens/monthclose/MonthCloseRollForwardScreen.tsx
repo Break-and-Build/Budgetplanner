@@ -24,7 +24,7 @@ import type { BudgetPlan } from '@budgetplanner/core';
 import { useTokens } from '../../theme/ThemeProvider';
 import { ModalStackShell } from '../../components/ModalStackShell';
 import { AmountDisplay } from '../../components/AmountDisplay';
-import { CategoryDot } from '../../components/CategoryDot';
+import { CategoryIcon } from '../../components/CategoryIcon';
 
 export type RollForwardEditSection = 'income' | 'priorities' | 'savings' | 'buckets';
 
@@ -196,7 +196,12 @@ export function MonthCloseRollForwardScreen({
               borderBottomColor: t.color.border.hairline,
             }}
           >
-            <CategoryDot color={c.color} size={8} style={{ marginRight: t.space[3] }} />
+            <CategoryIcon
+              color={c.color}
+              emoji={c.emoji}
+              size={c.emoji ? 24 : 8}
+              style={{ marginRight: t.space[3] }}
+            />
             <Text
               allowFontScaling
               maxFontSizeMultiplier={t.a11y.maxFontScale}

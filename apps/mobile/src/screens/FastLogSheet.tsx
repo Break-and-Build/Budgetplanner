@@ -27,7 +27,7 @@ import { BottomSheet } from '../components/BottomSheet';
 import { CurrencyInput } from '../components/CurrencyInput';
 import { Input } from '../components/ui/Input';
 import { Button } from '../components/ui/Button';
-import { CategoryDot } from '../components/CategoryDot';
+import { CategoryIcon } from '../components/CategoryIcon';
 import { useBudget } from '../state/BudgetContext';
 import { resolveCategory } from '../state/categories';
 import { lastUsedCategory, remainingByCategory } from '../state/selectors';
@@ -168,6 +168,7 @@ export function FastLogSheet() {
             <CategoryChip
               key={c.id}
               color={c.color}
+              emoji={c.emoji}
               label={c.name}
               selected={categoryId === c.id}
               onPress={() => setCategoryId(c.id)}
@@ -237,12 +238,13 @@ export function FastLogSheet() {
 
 interface CategoryChipProps {
   color: string;
+  emoji?: string;
   label: string;
   selected: boolean;
   onPress: () => void;
 }
 
-function CategoryChip({ color, label, selected, onPress }: CategoryChipProps) {
+function CategoryChip({ color, emoji, label, selected, onPress }: CategoryChipProps) {
   const t = useTokens();
   return (
     <Pressable
@@ -268,9 +270,10 @@ function CategoryChip({ color, label, selected, onPress }: CategoryChipProps) {
         },
       ]}
     >
-      <CategoryDot
+      <CategoryIcon
         color={color}
-        size={8}
+        emoji={emoji}
+        size={emoji ? 20 : 8}
         style={{ marginRight: t.space[2] }}
       />
       <Text

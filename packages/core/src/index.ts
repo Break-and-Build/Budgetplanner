@@ -43,6 +43,7 @@ export {
   MIN_CATEGORIES,
   MAX_CATEGORIES,
   CATEGORY_PALETTE,
+  CATEGORY_EMOJIS,
   defaultCategories,
   categoriesFromSplit,
   totalPercent,
