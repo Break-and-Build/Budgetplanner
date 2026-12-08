@@ -16,7 +16,7 @@ import {
 } from '@budgetplanner/core';
 import { useTokens } from '../theme/ThemeProvider';
 
-type Size = 'md' | 'lg' | 'hero';
+type Size = 'md' | 'lg' | 'hero' | 'card';
 
 interface CurrencyInputProps {
   value: number;
@@ -70,12 +70,16 @@ export function CurrencyInput({
     md: { minHeight: 48, textStyle: t.type.amount, borderless: false, align: 'left' as const },
     lg: { minHeight: 64, textStyle: t.type.title2, borderless: false, align: 'left' as const },
     hero: { minHeight: 88, textStyle: t.type.hero, borderless: true, align: 'center' as const },
+    // 'card' is for the stacked-card layout — borderless, hero-ish typography
+    // sits directly on a card surface beside the currency symbol. No chrome.
+    card: { minHeight: 40, textStyle: t.type.title1, borderless: true, align: 'left' as const },
   }[size];
 
   const symbolStyle = {
     md: t.type.amount,
     lg: t.type.headline,
     hero: { ...t.type.title1, fontWeight: t.fontWeight.medium },
+    card: { ...t.type.title3, fontWeight: t.fontWeight.regular, color: t.color.text.secondary },
   }[size];
 
   // iOS `decimal-pad` / `numeric` have no operator keys, so users can't type

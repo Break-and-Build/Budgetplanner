@@ -9,7 +9,7 @@
  */
 
 import React, { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Plus, Scale, Smile, Trash2 } from 'lucide-react-native';
 import type { CategoryDef } from '@budgetplanner/core';
 import {
@@ -161,14 +161,24 @@ export function CategoryEditor({ categories, onChange, symbol, safeToSpend = 0 }
                   strokeWidth={1.75}
                 />
               </Pressable>
-              <View style={{ flex: 1 }}>
-                <Input
-                  value={c.name}
-                  onChangeText={(v) => setName(c.id, v)}
-                  placeholder="Category name"
-                  accessibilityLabel="Category name"
-                />
-              </View>
+              <TextInput
+                value={c.name}
+                onChangeText={(v) => setName(c.id, v)}
+                placeholder="Category name"
+                placeholderTextColor={t.color.text.tertiary}
+                allowFontScaling
+                maxFontSizeMultiplier={t.a11y.maxFontScale}
+                accessibilityLabel="Category name"
+                style={[
+                  t.type.headline,
+                  {
+                    flex: 1,
+                    color: t.color.text.primary,
+                    paddingVertical: 0,
+                    backgroundColor: 'transparent',
+                  },
+                ]}
+              />
               <Pressable
                 onPress={() => remove(c.id)}
                 disabled={categories.length <= MIN_CATEGORIES}
