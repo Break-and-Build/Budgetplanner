@@ -82,32 +82,32 @@ export function CategoryEditor({ categories, onChange, symbol, safeToSpend = 0 }
 
   return (
     <View>
-      {/* Editable rows */}
-      <View
-        style={{
-          backgroundColor: t.color.bg.elevated,
-          borderRadius: t.radii.lg,
-          borderWidth: StyleSheet.hairlineWidth,
-          borderColor: t.color.border.card,
-          overflow: 'hidden',
-        }}
-      >
-        {categories.map((c, idx) => (
-          <View key={c.id}>
+      {/* Editable rows — stacked cards, one per category. The name takes the
+          top row (room to breathe), and share lives on its own labelled row
+          below so the percent reads clearly as a share of the whole. */}
+      <View style={{ gap: t.space[3] }}>
+        {categories.map((c) => (
+          <View
+            key={c.id}
+            style={{
+              backgroundColor: t.color.bg.elevated,
+              borderRadius: t.radii.lg,
+              borderWidth: StyleSheet.hairlineWidth,
+              borderColor: t.color.border.card,
+              overflow: 'hidden',
+            }}
+          >
+            {/* Row 1 — swatch • emoji trigger • name • delete */}
             <View
               style={{
                 flexDirection: 'row',
                 alignItems: 'center',
                 gap: t.space[3],
                 paddingHorizontal: t.space[4],
-                paddingVertical: t.space[3],
-                borderTopWidth: idx === 0 ? 0 : StyleSheet.hairlineWidth,
-                borderTopColor: t.color.border.hairline,
+                paddingTop: t.space[3],
+                paddingBottom: t.space[2],
               }}
             >
-              {/* Colour swatch → toggles palette strip. When an emoji is set
-                  it renders inside a ring so the user sees exactly what
-                  surfaces with room will show. */}
               <Pressable
                 onPress={() => {
                   setEmojiPickerFor(null);
@@ -117,11 +117,11 @@ export function CategoryEditor({ categories, onChange, symbol, safeToSpend = 0 }
                 accessibilityLabel={`Change colour for ${c.name || 'category'}`}
                 hitSlop={8}
                 style={{
-                  width: 28,
-                  height: 28,
-                  borderRadius: 14,
+                  width: 32,
+                  height: 32,
+                  borderRadius: 16,
                   backgroundColor: c.emoji ? 'transparent' : c.color,
-                  borderWidth: c.emoji ? 2 : 2,
+                  borderWidth: 2,
                   borderColor:
                     colorPickerFor === c.id ? t.color.text.primary : c.emoji ? c.color : 'transparent',
                   alignItems: 'center',
@@ -129,12 +129,11 @@ export function CategoryEditor({ categories, onChange, symbol, safeToSpend = 0 }
                 }}
               >
                 {c.emoji ? (
-                  <Text allowFontScaling={false} style={{ fontSize: 16, lineHeight: 24 }}>
+                  <Text allowFontScaling={false} style={{ fontSize: 18, lineHeight: 28 }}>
                     {c.emoji}
                   </Text>
                 ) : null}
               </Pressable>
-              {/* Emoji trigger — small icon-only pill beside the swatch. */}
               <Pressable
                 onPress={() => {
                   setColorPickerFor(null);
@@ -146,9 +145,9 @@ export function CategoryEditor({ categories, onChange, symbol, safeToSpend = 0 }
                 }
                 hitSlop={8}
                 style={({ pressed }) => ({
-                  width: 24,
-                  height: 24,
-                  borderRadius: 12,
+                  width: 28,
+                  height: 28,
+                  borderRadius: 14,
                   alignItems: 'center',
                   justifyContent: 'center',
                   opacity: pressed ? 0.5 : 1,
@@ -157,7 +156,7 @@ export function CategoryEditor({ categories, onChange, symbol, safeToSpend = 0 }
                 })}
               >
                 <Smile
-                  size={16}
+                  size={18}
                   color={c.emoji ? t.color.text.tertiary : t.color.text.secondary}
                   strokeWidth={1.75}
                 />
@@ -168,16 +167,6 @@ export function CategoryEditor({ categories, onChange, symbol, safeToSpend = 0 }
                   onChangeText={(v) => setName(c.id, v)}
                   placeholder="Category name"
                   accessibilityLabel="Category name"
-                />
-              </View>
-              <View style={{ width: 78 }}>
-                <Input
-                  value={String(c.percent)}
-                  onChangeText={(v) => setPercent(c.id, v)}
-                  placeholder="0"
-                  keyboardType="numeric"
-                  trailing={<Text style={[t.type.body, { color: t.color.text.secondary }]}>%</Text>}
-                  accessibilityLabel={`${c.name || 'Category'} percentage`}
                 />
               </View>
               <Pressable
@@ -195,6 +184,39 @@ export function CategoryEditor({ categories, onChange, symbol, safeToSpend = 0 }
               </Pressable>
             </View>
 
+            {/* Row 2 — share label + percent input, on its own line */}
+            <View
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                paddingHorizontal: t.space[4],
+                paddingBottom: t.space[3],
+                gap: t.space[3],
+              }}
+            >
+              <Text
+                allowFontScaling
+                maxFontSizeMultiplier={t.a11y.maxFontScale}
+                style={[
+                  t.type.caption2,
+                  { color: t.color.text.secondary, textTransform: 'uppercase' },
+                ]}
+              >
+                Share of safe-to-spend
+              </Text>
+              <View style={{ width: 96 }}>
+                <Input
+                  value={String(c.percent)}
+                  onChangeText={(v) => setPercent(c.id, v)}
+                  placeholder="0"
+                  keyboardType="numeric"
+                  trailing={<Text style={[t.type.body, { color: t.color.text.secondary }]}>%</Text>}
+                  accessibilityLabel={`${c.name || 'Category'} percentage`}
+                />
+              </View>
+            </View>
+
             {/* Palette strip for this row */}
             {colorPickerFor === c.id ? (
               <View
@@ -204,6 +226,9 @@ export function CategoryEditor({ categories, onChange, symbol, safeToSpend = 0 }
                   gap: t.space[3],
                   paddingHorizontal: t.space[4],
                   paddingBottom: t.space[3],
+                  borderTopWidth: StyleSheet.hairlineWidth,
+                  borderTopColor: t.color.border.hairline,
+                  paddingTop: t.space[3],
                 }}
               >
                 {CATEGORY_PALETTE.map((hex) => (
@@ -231,6 +256,9 @@ export function CategoryEditor({ categories, onChange, symbol, safeToSpend = 0 }
                 style={{
                   paddingHorizontal: t.space[4],
                   paddingBottom: t.space[3],
+                  borderTopWidth: StyleSheet.hairlineWidth,
+                  borderTopColor: t.color.border.hairline,
+                  paddingTop: t.space[3],
                 }}
               >
                 <View

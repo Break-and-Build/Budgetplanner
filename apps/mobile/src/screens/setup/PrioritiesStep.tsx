@@ -77,49 +77,59 @@ export function PrioritiesStep({ step, totalSteps, mode = 'create', form, setFor
         mode={mode}
       />
 
+      {/* List — stacked cards: name on top, amount below, more room per row. */}
       <View style={{ paddingHorizontal: t.space[4] }}>
         {form.priorities.map((row) => (
           <View
             key={row.id}
             style={{
-              flexDirection: 'row',
-              alignItems: 'center',
-              gap: t.space[2],
               marginBottom: t.space[3],
+              padding: t.space[3],
+              backgroundColor: t.color.bg.elevated,
+              borderRadius: t.radii.lg,
+              borderWidth: StyleSheet.hairlineWidth,
+              borderColor: t.color.border.card,
             }}
           >
-            <View style={{ flex: 1.4 }}>
-              <Input
-                value={row.name}
-                onChangeText={(v) => updateRow(row.id, { name: v })}
-                placeholder="Rent, internet…"
-                accessibilityLabel="Priority name"
-              />
-            </View>
-            <View style={{ flex: 1 }}>
-              <CurrencyInput
-                value={row.amount}
-                onChange={(v) => updateRow(row.id, { amount: v })}
-                symbol={symbol}
-                size="md"
-              />
-            </View>
-            <Pressable
-              onPress={() => removeRow(row.id)}
-              accessibilityRole="button"
-              accessibilityLabel={`Remove ${row.name || 'priority'}`}
-              hitSlop={8}
-              style={({ pressed }) => ({
-                width: t.layout.minTapTarget,
-                height: t.layout.minTapTarget,
+            <View
+              style={{
+                flexDirection: 'row',
                 alignItems: 'center',
-                justifyContent: 'center',
-                borderRadius: t.radii.pill,
-                opacity: pressed ? 0.5 : 1,
-              })}
+                gap: t.space[2],
+                marginBottom: t.space[2],
+              }}
             >
-              <X size={20} color={t.color.text.tertiary} strokeWidth={1.75} />
-            </Pressable>
+              <View style={{ flex: 1 }}>
+                <Input
+                  value={row.name}
+                  onChangeText={(v) => updateRow(row.id, { name: v })}
+                  placeholder="Rent, internet…"
+                  accessibilityLabel="Priority name"
+                />
+              </View>
+              <Pressable
+                onPress={() => removeRow(row.id)}
+                accessibilityRole="button"
+                accessibilityLabel={`Remove ${row.name || 'priority'}`}
+                hitSlop={8}
+                style={({ pressed }) => ({
+                  width: t.layout.minTapTarget,
+                  height: t.layout.minTapTarget,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  borderRadius: t.radii.pill,
+                  opacity: pressed ? 0.5 : 1,
+                })}
+              >
+                <X size={20} color={t.color.text.tertiary} strokeWidth={1.75} />
+              </Pressable>
+            </View>
+            <CurrencyInput
+              value={row.amount}
+              onChange={(v) => updateRow(row.id, { amount: v })}
+              symbol={symbol}
+              size="md"
+            />
           </View>
         ))}
 

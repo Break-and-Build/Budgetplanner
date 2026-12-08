@@ -51,10 +51,10 @@ export const CATEGORY_EMOJIS: readonly string[] = [
 /** Defaults for a fresh install — clear, common names anyone recognises. */
 export function defaultCategories(): CategoryDef[] {
   return [
-    { id: 'needs', name: 'Needs', color: '#4A6FA5', percent: 50 },
-    { id: 'wants', name: 'Wants', color: '#5C8A6B', percent: 25 },
-    { id: 'savings', name: 'Savings', color: '#7A6B95', percent: 15 },
-    { id: 'fun', name: 'Fun', color: '#B5755C', percent: 10 },
+    { id: 'needs', name: 'Needs', color: '#4A6FA5', percent: 50, emoji: '🏠' },
+    { id: 'wants', name: 'Wants', color: '#5C8A6B', percent: 25, emoji: '🛍️' },
+    { id: 'savings', name: 'Savings', color: '#7A6B95', percent: 15, emoji: '💰' },
+    { id: 'fun', name: 'Fun', color: '#B5755C', percent: 10, emoji: '🎬' },
   ];
 }
 
@@ -63,11 +63,11 @@ export function defaultCategories(): CategoryDef[] {
  * an old `split` into `categories` while keeping the ids stable (so existing
  * transactions still map). Names are upgraded to the clearer defaults.
  */
-const LEGACY_META: Record<string, { name: string; color: string }> = {
-  essentials: { name: 'Needs', color: '#4A6FA5' },
-  growth: { name: 'Wants', color: '#5C8A6B' },
-  stability: { name: 'Savings', color: '#7A6B95' },
-  rewards: { name: 'Fun', color: '#B5755C' },
+const LEGACY_META: Record<string, { name: string; color: string; emoji: string }> = {
+  essentials: { name: 'Needs', color: '#4A6FA5', emoji: '🏠' },
+  growth: { name: 'Wants', color: '#5C8A6B', emoji: '🛍️' },
+  stability: { name: 'Savings', color: '#7A6B95', emoji: '💰' },
+  rewards: { name: 'Fun', color: '#B5755C', emoji: '🎬' },
 };
 
 /**
@@ -82,6 +82,7 @@ export function categoriesFromSplit(split: SplitPlan | null | undefined): Catego
     id,
     name: LEGACY_META[id].name,
     color: LEGACY_META[id].color,
+    emoji: LEGACY_META[id].emoji,
     percent: typeof split[id] === 'number' ? split[id] : 0,
   }));
   // If every percent came back 0 (corrupt split), use defaults instead.
